@@ -1,0 +1,554 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Миссия на Энернову — Центр управления экспедицией v1.5</title>
+<style>
+:root{
+  --navy:#071327; --navy2:#0d1d38; --panel:#ffffff; --page:#eef3fb;
+  --text:#0d1730; --muted:#647089; --line:#dce4f1; --purple:#5d42e6;
+  --blue:#2869df; --green:#13a34a; --orange:#e17b1e; --red:#e5484d;
+}
+*{box-sizing:border-box}
+body{margin:0;font-family:Inter,Segoe UI,Arial,sans-serif;background:var(--page);color:var(--text)}
+button,input,select,textarea{font:inherit}
+button{cursor:pointer}
+.app{min-height:100vh;background:
+  radial-gradient(circle at 78% -15%,rgba(59,130,246,.45),transparent 28%),
+  linear-gradient(180deg,#020814 0 96px,var(--page) 96px)}
+.header{height:96px;color:#fff;display:flex;align-items:center;justify-content:space-between;padding:0 30px}
+.brand{display:flex;align-items:center;gap:16px}
+.brand-icon{font-size:44px;color:#8b6cff}
+.brand h1{margin:0;font-size:28px;letter-spacing:.02em}
+.brand p{margin:5px 0 0;color:#b8a8ff;font-size:14px;letter-spacing:.08em}
+.header-actions{display:flex;gap:12px}
+.outline-btn{border:1px solid #8468ff;background:rgba(10,18,39,.72);color:#fff;border-radius:10px;padding:12px 18px}
+.layout{display:grid;grid-template-columns:330px 1fr;min-height:calc(100vh - 96px)}
+.sidebar{background:linear-gradient(180deg,#0a1830,#071327);padding:20px 16px;color:#fff}
+.sidebar-title{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}
+.sidebar-title h2{font-size:17px;color:#b7a7ff;margin:0}
+.new-btn{border:1px solid #765dff;background:#20184f;color:#fff;border-radius:9px;padding:9px 13px}
+.team-list{display:flex;flex-direction:column;gap:12px}
+.team-card{border:1px solid #29405f;background:linear-gradient(180deg,#10213e,#0d1d36);border-radius:12px;padding:15px;transition:.15s}
+.team-card.active{border-color:#7c62ff;box-shadow:0 0 0 1px #7c62ff inset}
+.team-card:hover{transform:translateY(-1px)}
+.team-head{display:flex;align-items:center;gap:10px;font-weight:700;font-size:19px}
+.dot{width:17px;height:17px;border-radius:50%;display:inline-block}
+.dot.ok{background:#27c96f}.dot.warn{background:#f7b719}.dot.crit{background:#ff565b}
+.team-meta{margin:10px 0;color:#d5dcf0;font-size:13px}
+.team-res{display:grid;grid-template-columns:1fr;gap:7px;border-top:1px solid #263a56;padding-top:10px}
+.team-res span{color:#ecf1ff}
+.settings-btn{margin-top:18px;width:100%;border:1px solid #2e4362;background:#0f203c;color:#fff;border-radius:10px;padding:12px}
+.main{background:#fff;border-radius:18px 0 0 0;padding:22px 26px 18px;overflow:auto}
+.team-title{display:flex;align-items:center;gap:10px;margin-bottom:8px}
+.team-title h2{font-size:26px;margin:0}
+.location{font-weight:600;font-size:14px;margin-bottom:14px}
+.metrics{display:grid;grid-template-columns:1.1fr 1.1fr .9fr .9fr;gap:14px;margin-bottom:18px}
+.metric{border:1px solid var(--line);border-radius:13px;padding:16px;background:#fbfdff}
+.metric-label{font-size:14px;color:#34415c}
+.metric-value{font-size:25px;font-weight:800;margin:7px 0}
+.metric-sub{font-size:13px;color:var(--muted);min-height:18px}
+.bar{height:10px;background:#e7ebf3;border-radius:999px;overflow:hidden;margin-top:14px}
+.bar>span{display:block;height:100%;border-radius:inherit}
+.grid{display:grid;grid-template-columns:1.05fr 1.32fr .95fr;gap:14px}
+.card{border:1px solid var(--line);border-radius:13px;padding:16px;background:#fff}
+.card h3{margin:0 0 8px;font-size:17px}
+.hint{font-size:12px;color:var(--muted);margin-bottom:12px}
+.crew-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.check-tile{border:1px solid var(--line);border-radius:8px;padding:10px;display:flex;align-items:center;justify-content:space-between;font-size:13px}
+.check-tile input{width:17px;height:17px}
+.crew-total{margin-top:12px;padding:12px;border:1px solid var(--line);border-radius:8px;text-align:center}
+.equip-row{display:grid;grid-template-columns:130px 1fr 92px;gap:9px;align-items:center;padding:10px 0;border-bottom:1px solid #edf1f7;font-size:13px}
+.equip-row:last-child{border-bottom:0}
+.equip-row select,.number-input,input[type="number"],input[type="text"],textarea{width:100%;border:1px solid #cfd8e7;border-radius:8px;padding:9px 10px;background:#fff}
+.stepper{display:grid;grid-template-columns:34px 46px 34px}
+.stepper button,.stepper input{border:1px solid #cfd8e7;background:#fff;text-align:center;padding:8px 2px}
+.stepper button:first-child{border-radius:8px 0 0 8px}.stepper button:last-child{border-radius:0 8px 8px 0}
+.supply-row{padding:12px 0;border-bottom:1px solid #edf1f7}
+.supply-row:last-child{border-bottom:0}
+.supply-head{display:flex;justify-content:space-between;gap:10px;font-size:13px}
+.supply-row input{margin-top:8px}
+.summary{margin-top:14px}
+.summary-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
+.sum{padding-right:8px;border-right:1px solid var(--line)}
+.sum:last-child{border:0}
+.sum strong{display:block;font-size:20px;margin-top:8px}
+.actions-journal{display:grid;grid-template-columns:1.1fr 1fr;gap:14px;margin-top:14px}
+.action-row{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px}
+.action{border:0;color:#fff;border-radius:11px;padding:18px;text-align:left;min-height:115px}
+.action h4{font-size:18px;margin:0 0 10px}
+.action p{font-size:12px;line-height:1.4;margin:0;color:#eef1ff}
+.action.flight{background:linear-gradient(135deg,#4a3aa6,#33227f)}
+.action.cardact{background:linear-gradient(135deg,#2e5eb9,#0f4da0)}
+.action.buy{background:linear-gradient(135deg,#e38a2c,#d56814)}
+.journal{max-height:150px;overflow:auto}
+.log{display:grid;grid-template-columns:55px 1fr;gap:8px;padding:9px 0;border-bottom:1px solid #edf1f7;font-size:12px}
+.save-row{display:flex;gap:12px;justify-content:flex-end;margin-top:14px}
+.save{background:#11a543;color:#fff;border:0;border-radius:9px;padding:12px 22px}
+.reset{background:#101a33;color:#fff;border:0;border-radius:9px;padding:12px 22px}
+.warning{color:var(--red);font-size:12px;font-weight:700;margin-top:8px}
+.modal-backdrop{display:none;position:fixed;inset:0;background:rgba(2,8,20,.65);align-items:center;justify-content:center;z-index:30}
+.modal{width:min(620px,92vw);background:#fff;border-radius:16px;padding:22px;box-shadow:0 25px 80px rgba(0,0,0,.35)}
+.modal h3{margin:0 0 15px}
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.form-grid .full{grid-column:1/-1}
+.modal-actions{display:flex;justify-content:flex-end;gap:10px;margin-top:18px}
+.primary{background:var(--purple);color:#fff;border:0;border-radius:9px;padding:10px 16px}
+.secondary{background:#eef2f8;border:0;border-radius:9px;padding:10px 16px}
+.preview{background:#f4f7fb;border:1px solid var(--line);border-radius:10px;padding:12px;font-size:13px;line-height:1.55}
+.presentation{display:none;position:fixed;inset:0;background:#030712;color:#fff;z-index:50;padding:28px;overflow:auto}
+.presentation h1{margin:0 0 20px}
+.pres-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(330px,1fr));gap:18px}
+.pres-card{background:#111b31;border:1px solid #2b3d60;border-radius:16px;padding:22px}
+.pres-card h2{color:#a98cff;font-size:28px}
+.pres-stats{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.pres-stat{background:#17233b;border-radius:10px;padding:15px}
+.pres-stat strong{display:block;font-size:26px;margin-top:5px;color:#58dbb5}
+.close-pres{position:fixed;top:20px;right:20px;background:#fff;color:#111;border:0;border-radius:9px;padding:10px 14px}
+@media(max-width:1100px){
+  .layout{grid-template-columns:260px 1fr}
+  .metrics{grid-template-columns:1fr 1fr}
+  .grid{grid-template-columns:1fr 1fr}.grid>.card:last-child{grid-column:1/-1}
+  .actions-journal{grid-template-columns:1fr}
+}
+@media(max-width:760px){
+  .header{height:auto;padding:15px}.layout{grid-template-columns:1fr}.sidebar{display:none}
+  .main{border-radius:0;padding:14px}.metrics,.grid,.action-row{grid-template-columns:1fr}
+  .grid>.card:last-child{grid-column:auto}
+}
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="header">
+    <div class="brand">
+      <div class="brand-icon">🪐</div>
+      <div><h1>МИССИЯ НА ЭНЕРНОВУ</h1><p>ЦЕНТР УПРАВЛЕНИЯ ЭКСПЕДИЦИЕЙ</p></div>
+    </div>
+    <div class="header-actions">
+      <button class="outline-btn" id="presentationBtn">▣ Общий экран</button>
+      <button class="outline-btn" title="Настройки">⚙</button>
+    </div>
+  </header>
+
+  <div class="layout">
+    <aside class="sidebar">
+      <div class="sidebar-title"><h2>КОМАНДЫ</h2><button class="new-btn" id="newTeamBtn">＋ Новая команда</button></div>
+      <div class="team-list" id="teamList"></div>
+      <button class="settings-btn">⚙ Настройки игры</button>
+    </aside>
+
+    <main class="main">
+      <div class="team-title"><h2>КОМАНДА: <span id="titleName">АЛЬФА</span></h2> ✎</div>
+      <div class="location">⌖ Локация: <span id="locationText">База</span></div>
+
+      <section class="metrics">
+        <div class="metric">
+          <div class="metric-label">БЮДЖЕТ</div>
+          <div class="metric-value"><span id="budgetRemain">100 000</span> <small>йон</small></div>
+          <div class="metric-sub">Потрачено: <span id="budgetSpent">0</span> из 100 000</div>
+          <div class="bar"><span id="budgetBar" style="width:0;background:var(--green)"></span></div>
+        </div>
+        <div class="metric">
+          <div class="metric-label">МАССА</div>
+          <div class="metric-value"><span id="weightNow">40 700</span> <small>кевил</small></div>
+          <div class="metric-sub">Занято из 80 000</div>
+          <div class="bar"><span id="weightBar" style="width:51%;background:var(--blue)"></span></div>
+        </div>
+        <div class="metric">
+          <div class="metric-label">ЭКИПАЖ</div>
+          <div class="metric-value"><span id="crewNow">7</span> / 12 <small>чел.</small></div>
+          <div class="metric-sub">7 основных · <span id="specCount">0</span> специалистов</div>
+        </div>
+        <div class="metric">
+          <div class="metric-label">ДНИ ЭКСПЕДИЦИИ</div>
+          <div class="metric-value"><span id="daysNow">0</span> / 50 <small>дней</small></div>
+          <div class="metric-sub">Осталось: <span id="daysRemain">50</span></div>
+        </div>
+      </section>
+
+      <section class="grid">
+        <div class="card">
+          <h3>1. СОСТАВ ЭКИПАЖА</h3>
+          <div class="hint">Основной экипаж: 7 чел. + специалисты (до 5 чел.)</div>
+          <div class="crew-grid" id="crewGrid"></div>
+          <div class="crew-total">Всего людей на борту: <strong><span id="crewTotalText">7</span> из 12</strong></div>
+          <div class="warning" id="crewWarning"></div>
+        </div>
+
+        <div class="card">
+          <h3>2. ОБОРУДОВАНИЕ И СНАРЯЖЕНИЕ</h3>
+          <div class="equip-row"><span>Шаттл A</span><div class="stepper"><button data-step="shuttleA" data-delta="-1">−</button><input id="shuttleA" value="0" readonly><button data-step="shuttleA" data-delta="1">＋</button></div><strong id="shuttleAMeta">0 йон</strong></div>
+          <div class="equip-row"><span>Шаттл B</span><div class="stepper"><button data-step="shuttleB" data-delta="-1">−</button><input id="shuttleB" value="0" readonly><button data-step="shuttleB" data-delta="1">＋</button></div><strong id="shuttleBMeta">0 йон</strong></div>
+          <div class="equip-row"><span>Шаттл C</span><div class="stepper"><button data-step="shuttleC" data-delta="-1">−</button><input id="shuttleC" value="0" readonly><button data-step="shuttleC" data-delta="1">＋</button></div><strong id="shuttleCMeta">0 йон</strong></div>
+          <div class="equip-row"><span>Защитный щит A</span><div class="stepper"><button data-step="shieldA" data-delta="-1">−</button><input id="shieldA" value="0" readonly><button data-step="shieldA" data-delta="1">＋</button></div><strong id="shieldAMeta">0 йон</strong></div>
+          <div class="equip-row"><span>Защитный щит B</span><div class="stepper"><button data-step="shieldB" data-delta="-1">−</button><input id="shieldB" value="0" readonly><button data-step="shieldB" data-delta="1">＋</button></div><strong id="shieldBMeta">0 йон</strong></div>
+          <div class="equip-row"><span>Лазерное оружие A</span><div class="stepper"><button data-step="weaponA" data-delta="-1">−</button><input id="weaponA" value="0" readonly><button data-step="weaponA" data-delta="1">＋</button></div><strong id="weaponAMeta">0 йон</strong></div>
+          <div class="equip-row"><span>Лазерное оружие B</span><div class="stepper"><button data-step="weaponB" data-delta="-1">−</button><input id="weaponB" value="0" readonly><button data-step="weaponB" data-delta="1">＋</button></div><strong id="weaponBMeta">0 йон</strong></div>
+          <div class="equip-row"><span>Медпакет A</span><div class="stepper"><button data-step="medA" data-delta="-1">−</button><input id="medA" value="0" readonly><button data-step="medA" data-delta="1">＋</button></div><strong id="medAMeta">0 йон</strong></div>
+          <div class="equip-row"><span>Медпакет B</span><div class="stepper"><button data-step="medB" data-delta="-1">−</button><input id="medB" value="0" readonly><button data-step="medB" data-delta="1">＋</button></div><strong id="medBMeta">0 йон</strong></div>
+        </div>
+
+        <div>
+          <div class="card">
+            <h3>3. ТОПЛИВО И ЕДА НА СТАРТЕ</h3>
+            <div class="supply-row">
+              <div class="supply-head"><span>Топливо на Базе (кевил)</span><span>Стоимость: <strong id="fuelCost">0</strong></span></div>
+              <input type="number" id="fuel" min="0" step="1000" value="0">
+            </div>
+            <div class="supply-row">
+              <div class="supply-head"><span>Еда (кевил)</span><span>Стоимость: <strong id="foodCost">0</strong></span></div>
+              <input type="number" id="food" min="0" step="10" value="0">
+              <div class="hint" style="margin:7px 0 0">Вес: <span id="foodWeight">0</span> кевил</div>
+            </div>
+          </div>
+          <div class="card summary">
+            <h3>СВОДКА</h3>
+            <div class="summary-grid">
+              <div class="sum">Потрачено<strong id="sumSpent">0</strong></div>
+              <div class="sum">Текущая масса<strong id="sumWeight">40 700</strong></div>
+              <div class="sum">До лимита<strong id="sumLimits">—</strong></div>
+            </div>
+            <div class="warning" id="limitWarning"></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="actions-journal">
+        <div class="action-row">
+          <button class="action flight" data-open="flightModal"><h4>✈ ПЕРЕЛЁТ</h4><p>Выберите пункт назначения и совершите перелёт</p></button>
+          <button class="action cardact" data-open="cardModal"><h4>▱ КАРТОЧКА</h4><p>Внесите последствия выпавшей карточки</p></button>
+          <button class="action buy" data-open="buyModal"><h4>🛒 ЗАКУПКА</h4><p>Пополните топливо, еду или купите оборудование</p></button>
+        </div>
+        <div class="card journal">
+          <h3>ЖУРНАЛ ДЕЙСТВИЙ</h3>
+          <div id="journal"></div>
+        </div>
+      </section>
+
+      <div class="save-row">
+        <button class="reset" id="clearBtn">🧹 Очистить форму</button>
+        <button class="save" id="applyBtn">✓ Применить</button>
+        <button class="reset" id="undoBtn">↶ Отмена последнего действия</button>
+      </div>
+    </main>
+  </div>
+</div>
+
+<div class="modal-backdrop" id="flightModal">
+  <div class="modal">
+    <h3>Перелёт</h3>
+    <div class="form-grid">
+      <label>Текущая локация<input id="flightFrom" type="text" readonly></label>
+      <label>Пункт назначения<select id="flightTo"></select></label>
+      <label class="full"><input type="checkbox" id="takeoffLanding" checked> Учесть взлёт и посадку основного корабля (+500 кевил топлива)</label>
+      <div class="full preview" id="flightPreview"></div>
+    </div>
+    <div class="modal-actions"><button class="secondary" data-close>Отмена</button><button class="primary" id="applyFlight">Подтвердить перелёт</button></div>
+  </div>
+</div>
+
+<div class="modal-backdrop" id="cardModal">
+  <div class="modal">
+    <h3>Корректировка по карточке</h3>
+    <div class="form-grid">
+      <label>Дополнительные дни<input id="cardDays" type="number" min="0" value="0"></label>
+      <label>Доп. расход топлива<input id="cardFuel" type="number" min="0" value="0"></label>
+      <label>Денежные расходы<input id="cardMoney" type="number" min="0" value="0"></label>
+      <label>Новая локация<select id="cardLocation"></select></label>
+      <div class="full preview" id="cardPreview">
+        При добавлении дней здесь автоматически появятся расход топлива, еды и зарплата экипажа.
+      </div>
+      <label class="full">Комментарий<textarea id="cardComment" rows="3" placeholder="Например: ремонт после астероидной бури"></textarea></label>
+    </div>
+    <div class="modal-actions"><button class="secondary" data-close>Отмена</button><button class="primary" id="applyCard">Зафиксировать</button></div>
+  </div>
+</div>
+
+<div class="modal-backdrop" id="buyModal">
+  <div class="modal">
+    <h3>Закупка</h3>
+    <div class="form-grid">
+      <label>Топливо, кевил<input id="buyFuel" type="number" min="0" step="1000" value="0"></label>
+      <label>Цена за 1000 кевил<input id="fuelPrice" type="number" min="0" step="100" value="2000"></label>
+<label><input type="checkbox" id="buyOnPlanet" checked> Закупка на планете (списать 250 кевил топлива)</label>
+      <label>Еда, кевил<input id="buyFood" type="number" min="0" step="10" value="0"></label>
+      <label>Комментарий<input id="buyComment" type="text" placeholder="Например: дозаправка на Кводе"></label>
+    </div>
+    <div class="modal-actions"><button class="secondary" data-close>Отмена</button><button class="primary" id="applyBuy">Купить</button></div>
+  </div>
+</div>
+
+<div class="presentation" id="presentation">
+  <button class="close-pres" id="closePresentation">Закрыть</button>
+  <h1>МИССИЯ НА ЭНЕРНОВУ — СТАТУС ЭКСПЕДИЦИИ</h1>
+  <div class="pres-grid" id="presGrid"></div>
+</div>
+
+<script>
+const DATA={
+  specialists:["Повар","Инженер","Навигатор","Спец. по оружию","Разведчик","Космический врач","Переводчик"],
+  shuttles:{none:{label:"Без шаттла",cost:0,weight:0},A:{label:"Шаттл A (большой)",cost:10000,weight:15000},B:{label:"Шаттл B (средний)",cost:3000,weight:8000},C:{label:"Шаттл C (разведывательный)",cost:3000,weight:5000}},
+  shields:{none:{label:"Без щита",cost:0,weight:0},A:{label:"Щит A",cost:3000,weight:0},B:{label:"Щит B",cost:3000,weight:0}},
+  weapons:{none:{label:"Без оружия",cost:0,weight:0},A:{label:"Лазер A",cost:2000,weight:600},B:{label:"Лазер B",cost:200,weight:600}},
+  routes:[
+    ["База","Флоридж",6],["База","Квод",10],["База","Примега",5],["Флоридж","Балдок",17],["Флоридж","Квод",6],["Флоридж","Номрид",16],
+    ["Балдок","Тенсал",6],["Балдок","Аллагад",10],["Креммин","Аллагад",3],["Креммин","Горминт",5],["Креммин","Энернова",11],
+    ["Тенсал","Энернова",10],["Тенсал","Аллагад",6],["Горминт","Энернова",9],["Аллагад","Энернова",12],["Тенней","Креммин",18],
+    ["Тенней","Порлог",8],["Порлог","Креммин",11],["Порлог","Горминт",15],["Примега","Квод",6],["Примега","Тенней",5],
+    ["Квод","Аллагад",12],["Квод","Номрид",12],["Номрид","Балдок",2],["Квод","Порлог",10],["Номрид","Аллагад",5],["Номрид","Тенсал",15]
+  ]
+};
+const DEFAULT_TEAM=()=>({id:"team_"+Date.now()+"_"+Math.floor(Math.random()*9999),name:"Новая команда",specialists:[],shuttleA:0,shuttleB:0,shuttleC:0,shieldA:0,shieldB:0,weaponA:0,weaponB:0,medA:0,medB:0,fuel:0,food:0,foodUnit:"kevils",location:"База",days:0,budget:100000,setupCost:0,journal:[],undoStack:[]});
+let teams=JSON.parse(localStorage.getItem("enernova_teams_v1")||"null");
+if(!teams){
+  teams=[
+    {...DEFAULT_TEAM(),id:"alpha",name:"Альфа",specialists:["Повар","Навигатор","Космический врач"],shuttleB:1,shieldB:1,weaponA:1,medB:2,fuel:20000,food:240},
+    {...DEFAULT_TEAM(),id:"galaxy",name:"Галактика"},
+    {...DEFAULT_TEAM(),id:"persey",name:"Персей",specialists:["Инженер","Навигатор","Разведчик","Космический врач"],fuel:12000,food:180},
+    {...DEFAULT_TEAM(),id:"vega",name:"Вега",specialists:["Повар","Инженер"],fuel:18000,food:200}
+  ];
+  teams.forEach(t=>{t.setupCost=setupSpent(t);t.budget=100000-t.setupCost});
+} else {
+  teams.forEach(t=>{
+    if(typeof t.shuttleA!=="number"){
+      t.shuttleA=t.shuttle==="A"?1:0;
+      t.shuttleB=t.shuttle==="B"?1:0;
+      t.shuttleC=t.shuttle==="C"?1:0;
+      t.shieldA=t.shield==="A"?1:0;
+      t.shieldB=t.shield==="B"?1:0;
+      t.weaponA=t.weapon==="A"?1:0;
+      t.weaponB=t.weapon==="B"?1:0;
+      delete t.shuttle; delete t.shield; delete t.weapon;
+    }
+    if(t.foodUnit!=="kevils"){
+      t.food=(Number(t.food)||0)/10;
+      t.foodUnit="kevils";
+    }
+    if(typeof t.setupCost!=="number") t.setupCost=setupSpent(t);
+    if(!Array.isArray(t.undoStack)) t.undoStack=[];
+  });
+}
+let activeId=teams[0].id;
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const fmt=n=>Math.round(n).toLocaleString("ru-RU");
+function active(){return teams.find(t=>t.id===activeId)}
+function equipmentCost(t){
+  return t.shuttleA*DATA.shuttles.A.cost+t.shuttleB*DATA.shuttles.B.cost+t.shuttleC*DATA.shuttles.C.cost+
+    t.shieldA*DATA.shields.A.cost+t.shieldB*DATA.shields.B.cost+
+    t.weaponA*DATA.weapons.A.cost+t.weaponB*DATA.weapons.B.cost+
+    t.medA*200+t.medB*25;
+}
+function setupSpent(t){return equipmentCost(t)+t.fuel+t.food*5}
+function totalWeight(t){
+  return 40000+(7+t.specialists.length)*100+
+    t.shuttleA*DATA.shuttles.A.weight+t.shuttleB*DATA.shuttles.B.weight+t.shuttleC*DATA.shuttles.C.weight+
+    t.weaponA*DATA.weapons.A.weight+t.weaponB*DATA.weapons.B.weight+
+    t.fuel+t.food;
+}
+function status(t){
+  if(t.budget<0||t.fuel<0||totalWeight(t)>80000)return "crit";
+  if(t.budget<15000||t.fuel<10000||totalWeight(t)>74000||t.days>42)return "warn";
+  return "ok";
+}
+function saveAll(){localStorage.setItem("enernova_teams_v1",JSON.stringify(teams))}
+function fillSelect(el,obj){el.innerHTML=Object.entries(obj).map(([k,v])=>`<option value="${k}">${v.label}</option>`).join("")}
+function init(){
+  $("#crewGrid").innerHTML=DATA.specialists.map(s=>`<label class="check-tile"><span>${s}</span><input type="checkbox" value="${s}"></label>`).join("");
+  const planets=[...new Set(DATA.routes.flatMap(r=>[r[0],r[1]]))].sort();
+  $("#cardLocation").innerHTML='<option value="">Без изменений</option>'+planets.map(p=>`<option>${p}</option>`).join("");
+  bind();render();
+}
+function render(){
+  const t=active(),spent=100000-t.budget,weight=totalWeight(t),crew=7+t.specialists.length;
+  $("#titleName").textContent=t.name.toUpperCase();$("#locationText").textContent=t.location;
+  $("#budgetRemain").textContent=fmt(t.budget);$("#budgetSpent").textContent=fmt(spent);$("#weightNow").textContent=fmt(weight);
+  $("#crewNow").textContent=crew;$("#crewTotalText").textContent=crew;$("#specCount").textContent=t.specialists.length;
+  $("#daysNow").textContent=t.days;$("#daysRemain").textContent=Math.max(0,50-t.days);
+  $("#budgetBar").style.width=Math.min(100,Math.max(0,spent/1000))+"%";
+  $("#weightBar").style.width=Math.min(100,weight/800)+"%";
+  $$("#crewGrid input").forEach(c=>c.checked=t.specialists.includes(c.value));
+  ["shuttleA","shuttleB","shuttleC","shieldA","shieldB","weaponA","weaponB","medA","medB"].forEach(k=>$("#"+k).value=t[k]||0);
+  $("#fuel").value=t.fuel;$("#food").value=t.food;
+  $("#shuttleAMeta").innerHTML=`${fmt(t.shuttleA*DATA.shuttles.A.cost)} йон<br><span style="color:#2869df">${fmt(t.shuttleA*DATA.shuttles.A.weight)} кевил</span>`;
+  $("#shuttleBMeta").innerHTML=`${fmt(t.shuttleB*DATA.shuttles.B.cost)} йон<br><span style="color:#2869df">${fmt(t.shuttleB*DATA.shuttles.B.weight)} кевил</span>`;
+  $("#shuttleCMeta").innerHTML=`${fmt(t.shuttleC*DATA.shuttles.C.cost)} йон<br><span style="color:#2869df">${fmt(t.shuttleC*DATA.shuttles.C.weight)} кевил</span>`;
+  $("#shieldAMeta").textContent=fmt(t.shieldA*DATA.shields.A.cost)+" йон";
+  $("#shieldBMeta").textContent=fmt(t.shieldB*DATA.shields.B.cost)+" йон";
+  $("#weaponAMeta").innerHTML=`${fmt(t.weaponA*DATA.weapons.A.cost)} йон<br><span style="color:#2869df">${fmt(t.weaponA*DATA.weapons.A.weight)} кевил</span>`;
+  $("#weaponBMeta").innerHTML=`${fmt(t.weaponB*DATA.weapons.B.cost)} йон<br><span style="color:#2869df">${fmt(t.weaponB*DATA.weapons.B.weight)} кевил</span>`;
+  $("#medAMeta").textContent=fmt(t.medA*200)+" йон";$("#medBMeta").textContent=fmt(t.medB*25)+" йон";
+  $("#fuelCost").textContent=fmt(t.fuel)+" йон";$("#foodCost").textContent=fmt(t.food*5)+" йон";$("#foodWeight").textContent=fmt(t.food);
+  $("#sumSpent").textContent=fmt(spent)+" йон";$("#sumWeight").textContent=fmt(weight)+" кевил";
+  $("#sumLimits").innerHTML=`Бюджет: <span style="color:#13a34a">${fmt(t.budget)}</span><br>Масса: <span style="color:#2869df">${fmt(80000-weight)}</span>`;
+  $("#limitWarning").textContent=(t.budget<0||weight>80000)?"Превышен лимит бюджета или массы.":"";
+  $("#crewWarning").textContent=t.specialists.length>5?"Можно выбрать не более 5 специалистов.":"";
+  renderTeams();renderJournal();
+}
+function renderTeams(){
+  $("#teamList").innerHTML=teams.map(t=>`<button class="team-card ${t.id===activeId?'active':''}" data-team="${t.id}" style="width:100%;color:#fff;text-align:left">
+    <div class="team-head"><span class="dot ${status(t)}"></span>${t.name}<span style="margin-left:auto">›</span></div>
+    <div class="team-meta">♙ ${7+t.specialists.length} / 12 чел.</div>
+    <div class="team-res"><span>◉ ${fmt(t.budget)} йон</span><span>◇ ${fmt(totalWeight(t))} кевил</span></div>
+  </button>`).join("");
+  $$("[data-team]").forEach(b=>b.addEventListener("click",()=>{activeId=b.dataset.team;render()}))
+}
+function renderJournal(){
+  const logs=active().journal.slice().reverse().slice(0,6);
+  $("#journal").innerHTML=logs.length?logs.map(l=>`<div class="log"><span>${l.time}</span><div><strong>${l.title}</strong><br>${l.text}</div></div>`).join(""):'<div class="hint">Пока нет действий</div>';
+}
+function recalcSetup(){
+  const t=active(),newCost=setupSpent(t),oldCost=t.setupCost||0;
+  t.budget-=newCost-oldCost;
+  t.setupCost=newCost;
+}
+function makeSnapshot(t){
+  const copy=JSON.parse(JSON.stringify(t));
+  delete copy.undoStack;
+  return copy;
+}
+function pushUndo(t){
+  if(!Array.isArray(t.undoStack)) t.undoStack=[];
+  t.undoStack.push(makeSnapshot(t));
+  if(t.undoStack.length>30) t.undoStack.shift();
+}
+function undoLastAction(){
+  const t=active();
+  if(!Array.isArray(t.undoStack)||!t.undoStack.length){
+    alert("Нет действий для отмены.");
+    return;
+  }
+  const previous=t.undoStack.pop();
+  const remainingStack=t.undoStack;
+  const restored={...previous,undoStack:remainingStack};
+  teams[teams.findIndex(x=>x.id===activeId)]=restored;
+  saveAll();
+  render();
+}
+function clearCurrentTeam(){
+  const t=active();
+  if(!confirm(`Очистить все данные команды «${t.name}» и подготовить форму к новой игре?`)) return;
+  pushUndo(t);
+  const undoStack=t.undoStack;
+  const fresh=DEFAULT_TEAM();
+  fresh.id=t.id;
+  fresh.name=t.name;
+  fresh.undoStack=undoStack;
+  teams[teams.findIndex(x=>x.id===activeId)]=fresh;
+  saveAll();
+  render();
+}
+function bind(){
+  $("#newTeamBtn").onclick=()=>{const t=DEFAULT_TEAM();t.name=prompt("Название команды:","Новая команда")||"Новая команда";teams.push(t);activeId=t.id;saveAll();render()};
+  $$("#crewGrid input").forEach(c=>c.onchange=()=>{const t=active();const chosen=$$("#crewGrid input:checked").map(x=>x.value);if(chosen.length>5){c.checked=false;alert("Можно выбрать не более пяти специалистов.");return}t.specialists=chosen;recalcSetup();render()});
+  $$("[data-step]").forEach(b=>b.onclick=()=>{const t=active(),k=b.dataset.step;t[k]=Math.max(0,t[k]+Number(b.dataset.delta));recalcSetup();render()});
+  $("#fuel").oninput=e=>{active().fuel=Math.max(0,Number(e.target.value)||0);recalcSetup();render()};
+  $("#food").oninput=e=>{active().food=Math.max(0,Number(e.target.value)||0);recalcSetup();render()};
+  $("#applyBtn").onclick=()=>{saveAll();alert("Внесенные данные применены и сохранены.")};
+  $("#clearBtn").onclick=clearCurrentTeam;
+  $("#undoBtn").onclick=undoLastAction;
+  $$("[data-open]").forEach(b=>b.onclick=()=>openModal(b.dataset.open));
+  $$("[data-close]").forEach(b=>b.onclick=closeModals);
+  $("#flightTo").onchange=renderFlightPreview;$("#takeoffLanding").onchange=renderFlightPreview;
+  $("#cardDays").oninput=renderCardPreview;
+  $("#cardFuel").oninput=renderCardPreview;
+  $("#cardMoney").oninput=renderCardPreview;
+  $("#applyFlight").onclick=applyFlight;$("#applyCard").onclick=applyCard;$("#applyBuy").onclick=applyBuy;
+  $("#presentationBtn").onclick=showPresentation;$("#closePresentation").onclick=()=>$("#presentation").style.display="none";
+}
+function destinations(from){return DATA.routes.filter(r=>r[0]===from||r[1]===from).map(r=>({to:r[0]===from?r[1]:r[0],days:r[2]}))}
+function openModal(id){
+  if(id==="flightModal"){const t=active(),d=destinations(t.location);$("#flightFrom").value=t.location;$("#flightTo").innerHTML=d.map(x=>`<option value="${x.to}" data-days="${x.days}">${x.to} — ${x.days} дней</option>`).join("");renderFlightPreview()}
+  if(id==="cardModal") renderCardPreview();
+  $("#"+id).style.display="flex";
+}
+function closeModals(){$$(".modal-backdrop").forEach(m=>m.style.display="none")}
+function flightCalc(){
+  const t=active(),opt=$("#flightTo").selectedOptions[0],days=Number(opt?.dataset.days||0),extra=$("#takeoffLanding").checked?500:0;
+  return{days,fuel:days*1000+extra,food:days*(7+t.specialists.length)*4*0.1,salary:days*(7+t.specialists.length)*30,to:opt?.value||""}
+}
+function renderFlightPreview(){const x=flightCalc();$("#flightPreview").innerHTML=`Дни: <b>${x.days}</b><br>Топливо: <b>−${fmt(x.fuel)}</b><br>Еда: <b>−${fmt(x.food)} кевил</b><br>Зарплата: <b>−${fmt(x.salary)} йон</b>`}
+function addLog(t,title,text){t.journal.push({time:new Date().toLocaleTimeString("ru-RU",{hour:"2-digit",minute:"2-digit"}),title,text})}
+function renderCardPreview(){
+  const t=active();
+  const days=Math.max(0,Number($("#cardDays").value)||0);
+  const extraFuel=Math.max(0,Number($("#cardFuel").value)||0);
+  const extraMoney=Math.max(0,Number($("#cardMoney").value)||0);
+  const people=7+t.specialists.length;
+
+  const fuelByDays=days*1000;
+  const foodByDays=days*people*4*0.1;
+  const salaryByDays=days*people*30;
+  const totalFuel=fuelByDays+extraFuel;
+  const totalMoney=salaryByDays+extraMoney;
+
+  $("#cardPreview").innerHTML=`
+    <strong>Автоматический расчёт последствий</strong><br>
+    Дополнительные дни: <b>+${days}</b><br>
+    Топливо за дополнительные дни: <b>−${fmt(fuelByDays)} кевил</b><br>
+    Оплата экипажа за дополнительные дни: <b>−${fmt(salaryByDays)} йон</b><br>
+    Еда за дополнительные дни: <b>−${fmt(foodByDays)} кевил</b><br>
+    ${extraFuel>0?`Дополнительный расход топлива по карточке: <b>−${fmt(extraFuel)} кевил</b><br>`:""}
+    ${extraMoney>0?`Дополнительные денежные расходы по карточке: <b>−${fmt(extraMoney)} йон</b><br>`:""}
+    <hr style="border:0;border-top:1px solid #dce4f1;margin:8px 0">
+    Итого будет списано: <b>${fmt(totalFuel)} кевил топлива</b> и <b>${fmt(totalMoney)} йон</b>.
+  `;
+}
+function applyFlight(){
+  const t=active(),x=flightCalc();if(!x.to)return;
+  if(t.fuel<x.fuel||t.food<x.food||t.budget<x.salary){alert("Недостаточно ресурсов для перелёта.");return}
+  pushUndo(t);
+  t.fuel-=x.fuel;t.food-=x.food;t.budget-=x.salary;t.days+=x.days;t.location=x.to;
+  addLog(t,`Перелёт: ${$("#flightFrom").value} → ${x.to}`,`+${x.days} дней, −${fmt(x.fuel)} топлива, −${fmt(x.food)} еды, −${fmt(x.salary)} йон`);
+  saveAll();closeModals();render()
+}
+function applyCard(){
+  const t=active(),d=Math.max(0,Number($("#cardDays").value)||0),f=Math.max(0,Number($("#cardFuel").value)||0),m=Math.max(0,Number($("#cardMoney").value)||0),people=7+t.specialists.length;
+  const food=d*people*4*0.1,salary=d*people*30,totalFuel=f+d*1000;
+  if(t.fuel<totalFuel||t.food<food||t.budget<m+salary){alert("Недостаточно ресурсов для применения последствий.");return}
+  pushUndo(t);
+  t.days+=d;t.fuel-=totalFuel;t.food-=food;t.budget-=m+salary;if($("#cardLocation").value)t.location=$("#cardLocation").value;
+  const comment=$("#cardComment").value.trim()||"Событие по карточке";
+  addLog(t,"Карточка события",`${comment}: +${d} дней, −${fmt(totalFuel)} топлива, −${fmt(m+salary)} йон`);
+  saveAll();closeModals();render()
+}
+function applyBuy(){
+  const t=active();
+  const f=Math.max(0,Number($("#buyFuel").value)||0);
+  const price=Math.max(0,Number($("#fuelPrice").value)||0);
+  const food=Math.max(0,Number($("#buyFood").value)||0);
+  const onPlanet=$("#buyOnPlanet")?$("#buyOnPlanet").checked:true;
+
+  const cost=f/1000*price+food*5;
+  const landingFuel=onPlanet?250:0;
+
+  if(t.budget<cost){alert("Недостаточно денег.");return;}
+  if(t.fuel<landingFuel){alert("Недостаточно топлива для взлёта и посадки.");return;}
+
+  const projected=totalWeight(t)+f+food-landingFuel;
+  if(projected>80000){alert("Покупка превышает грузоподъёмность.");return;}
+
+  pushUndo(t);
+  t.budget-=cost;
+  t.fuel+=f-landingFuel;
+  t.food+=food;
+
+  addLog(t,"Закупка",`${$("#buyComment").value||"Пополнение запасов"}: −${fmt(cost)} йон${onPlanet?", −250 кевил топлива":""}`);
+
+  saveAll();
+  closeModals();
+  render();
+}
+function showPresentation(){
+  $("#presGrid").innerHTML=teams.map(t=>`<div class="pres-card"><h2>${t.name}</h2><div class="pres-stats">
+    <div class="pres-stat">Локация<strong>${t.location}</strong></div><div class="pres-stat">Дни<strong>${t.days} / 50</strong></div>
+    <div class="pres-stat">Бюджет<strong>${fmt(t.budget)}</strong></div><div class="pres-stat">Топливо<strong>${fmt(t.fuel)}</strong></div>
+    <div class="pres-stat">Масса<strong>${fmt(totalWeight(t))}</strong></div><div class="pres-stat">Последнее<strong style="font-size:15px">${t.journal.at(-1)?.title||"Нет действий"}</strong></div>
+  </div></div>`).join("");
+  $("#presentation").style.display="block"
+}
+init();
+</script>
+</body>
+</html>
